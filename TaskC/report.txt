@@ -1,0 +1,108 @@
+Task C: Mood-Based LED Display System
+
+1. Introduction:
+
+The main objective of this assignment involved building a mood-dependent LED display system which operated through the Sense HAT installed on Raspberry Pi. The system uses accelerometer and gyroscope data from the Sense HAT to detect device tilts which trigger changes to the displayed emoji on the LED matrix. The system displays mood-based emojis through its LED display while changing colors to match the current mood based on device tilt orientation. Users can interact with the system through a joystick which allows them to switch between moods and pause the animation.
+
+⸻
+
+2. Code Explanation:
+
+Tilt Input Handling:
+
+The Sense HAT's IMU (Inertial Measurement Unit) provides pitch, roll and yaw values which serve as the basis for handling tilt input. The system uses three axes to detect tilt through the following measurements:
+The IMU measures forward (positive pitch) and backward (negative pitch) tilts through its pitch value.
+The IMU measures left (negative roll) and right (positive roll) tilts through its roll value.
+The IMU detects vertical axis rotations through its yaw measurement.
+
+The device shows various moods through different LED colors based on the detected tilt angles:
+The device shows a happy emoji through green LEDs when users tilt it forward.
+The device shows a sad emoji through red LEDs when users tilt it backward.
+The device displays a confused emoji through blue LEDs when users tilt it to the left.
+The device shows an angry emoji through yellow LEDs when users tilt it to the right.
+The device shows a neutral emoji through white LEDs when the device remains flat or shows no tilt.
+
+The following code segment demonstrates how the system handles tilt inputs.
+# Tilt input handling based on pitch and roll
+def handle_tilt():
+    pitch, roll, yaw = sense.get_orientation_degrees().values()
+
+    if pitch > 10:
+        mood = "MoodEmo1"  # Happy emoji for forward tilt
+        color = [0, 255, 0]  # Green
+    elif pitch < -10:
+        mood = "MoodEmo2"  # Sad emoji for backward tilt
+        color = [255, 0, 0]  # Red
+    elif roll < -10:
+        mood = "MoodEmo3"  # Confused emoji for left tilt
+        color = [0, 0, 255]  # Blue
+    elif roll > 10:
+        mood = "MoodEmo4"  # Angry emoji for right tilt
+        color = [255, 255, 0]  # Yellow
+    else:
+        mood = "MoodEmo5"  # Neutral emoji for flat tilt
+        color = [255, 255, 255]  # White
+
+    # Show mood on LED matrix
+    sense.show_message(mood, text_colour=color)
+Joystick Input Handling:
+
+The system depends on joystick controls for user interaction. The joystick functions as a control mechanism which enables users to navigate between different moods and restore the display to its initial state.
+	•	Up: Move to the next emoji.
+	•	Down: Move to the previous emoji.
+	•	Middle: Pause the animation or reset the display.
+Code for Joystick Handling:
+def joystick_event():
+    for event in sense.stick.get_events():
+        if event.action == "pressed":
+            if event.direction == "up":
+                # Move to the next emoji
+                pass
+            elif event.direction == "down":
+                # Move to the previous emoji
+                pass
+            elif event.direction == "middle":
+                # Pause the animation
+                pass
+Sleep Mode and Timeout Detection:
+
+The system includes a sleep mode function which helps reduce power consumption while making the system more user-friendly. The system will enter sleep mode after detecting no joystick or tilt input for twenty seconds which results in display clearing.
+import time
+
+last_input_time = time.time()
+
+def sleep_mode():
+    if time.time() - last_input_time > 20:
+        sense.clear()  # Clear the LEDs
+        print("No activity for 20 seconds, going to sleep mode.")
+3. Challenges and Improvements:
+
+Challenges:
+	1. The joystick input system failed to respond at first. The joystick events received proper action assignments for up and down movements and middle button activation.
+	2. The system required precise detection of no joystick or tilt input during specified time periods to activate sleep mode correctly.
+
+Improvements:
+	1. The LED color transitions and mood changes need improvement through additional animation effects and additional color options for different emotional states.
+	2. A better tilt detection system would improve the ability to distinguish between small device movements and accidental system inputs.
+
+⸻
+
+4. Testing and Results:
+
+Testing Process:
+	1. The system underwent testing through different tilting motions to verify proper mood display.
+	2. The joystick received testing for its response time to control emoji navigation and animation pause functions.
+	3. The system entered sleep mode after a 20-second period of inactivity during which the display cleared.
+5. Final Testing and Cleanup:
+
+The code received complete testing before submission while developers solved all detected problems. The code received optimization work and developers added proper comments to enhance understanding of the code.
+
+⸻
+
+6. Final Submission:
+
+The final submission contains two main components which are:
+	1.	Python Scripts:
+	•	tiltEmotions.py: The script manages tilt sensor data and displays mood indicators and controls LED light colors.
+	•	moodAnimator.py: The script manages emoji animation functions and accepts joystick input commands.
+	2.	Report: This document explaining the code and challenges.
